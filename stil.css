@@ -34,4 +34,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #regler small{display:flex;justify-content:space-between;font-size:14px;color:#ffffffb8}#regler small button{visibility:hidden;color:#ffd23c;padding:4px 8px;margin:-4px 0}#regler .neu small button{visibility:visible}#regler .neu output{color:#ffd23c}
 #spiel.steht>:not(#regler){display:none}
 
+.st{color:#ffd23c;font-weight:400;letter-spacing:.02em;white-space:nowrap}.st u{text-decoration:none;color:#ffffff40}
+#sterne{position:absolute;left:calc(env(safe-area-inset-left) + 62px);top:calc(env(safe-area-inset-top) + 16px);font-size:21px;line-height:28px}
+#diff{position:absolute;left:58%;top:47%;font-size:26px;opacity:0;transition:opacity .4s;font-variant-numeric:tabular-nums}#diff.an{opacity:1;transition:none}#diff.rot{color:#ff6a5e}#diff.gruen{color:#8df08a}
+#lift.zu{background:#1d274299;color:#ffffffc0}
+#ergebnis{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:max(10px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom)) calc(env(safe-area-inset-left) + 5vw);font-size:18px;line-height:1.3}
+#ergebnis>div:first-child{background:#1d2742e6;border-radius:8px;padding:14px 22px;width:min(88vw,380px);overflow:auto;touch-action:pan-y;animation:rein .3s ease-out}#ergebnis h2{margin:0;font-size:29px;line-height:1.1}#ergebnis p{margin:4px 0}#ergebnis table{border-spacing:0;margin:8px 0 2px}#ergebnis td{padding:1px 16px 1px 0;opacity:.75}#ergebnis .hier td{opacity:1;color:#ffd23c}
+.gs{font-size:46px;line-height:1.1}.gs i{font-style:normal;color:#ffffff30;display:inline-block;margin-right:6px}.gs .voll{color:#ffd23c;animation:stern .45s cubic-bezier(.3,1.6,.5,1) backwards}
+#ergebnis .wert{font-size:25px}#ergebnis em{font-style:normal;font-size:16px;margin-left:12px;color:#8df08a}#ergebnis .matt,#ergebnis em.matt{color:#ffffffb0;font-size:16px}.plus{color:#ffd23c}.frei{border-left:3px solid #ffd23c;padding-left:9px}
+#ergebnis .kn{display:flex;flex-wrap:wrap;gap:8px}#ergebnis .kn button{background:#1d2742e6;border-radius:6px;padding:12px 18px;font-size:19px}#ergebnis .kn .haupt{background:#fff;color:#1d2742}
+@keyframes stern{from{transform:scale(0) rotate(-40deg)}}@keyframes rein{from{transform:translateX(-24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ergebnis *{animation:none!important}}
+#liste{position:absolute;right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 66px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:270px;background:#1d2742e6;border-radius:8px;display:flex;flex-direction:column;text-shadow:none;overflow:hidden}
+#liste .rt{display:flex;flex:none}#liste .rt button{flex:1;padding:12px 4px;font-size:16px;border-bottom:3px solid #ffffff22}#liste .rt .an{border-color:#ffd23c}
+#liste .ei{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;color-scheme:dark}#liste .ei button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:8px 14px;font-size:17px;line-height:1.2}#liste .ei button:hover{background:#ffffff14}#liste small{display:block;font-size:13px;color:#ffffffa0}#liste .zu span{opacity:.5}#liste em{font-style:normal;font-size:14px;color:#ffd23c;white-space:nowrap}
+#aussicht{position:fixed;inset:0;display:flex;align-items:flex-end;padding:0 24px calc(env(safe-area-inset-bottom) + 7vh) calc(env(safe-area-inset-left) + 6vw);text-shadow:0 2px 12px #1f2740aa;font-size:20px;background:linear-gradient(#0000 60%,#1d274266)}#aussicht div{animation:rein .5s ease-out}#aussicht h2{margin:0;font-size:clamp(44px,10vw,84px);line-height:1}#aussicht p{margin:4px 0 0}
+#marken .bl i{background:#2f9a8a;border-radius:3px}
+#tafel .x{position:absolute;right:4px;top:4px;width:40px;height:40px;padding:0;background:none;color:#fff;font-size:24px}#tafel h2{padding-right:30px}#tafel .zu{color:#ffd23c;margin:0}
+#marken .zu{opacity:.62}#marken .zu i{background:#6b7284!important}#marken .h i{border-radius:3px 3px 9px 9px;background:#8a5a3a}#marken .h.da i{background:#ffc928}
+@media (orientation:portrait){#liste{left:12px;right:12px;width:auto;top:auto;height:36vh}#tafel{z-index:1;left:12px!important;right:12px;width:auto!important}#ergebnis{justify-content:flex-end;padding-left:16px}#diff{left:60%}}
+@media (max-height:460px){#ergebnis{gap:8px}#ergebnis table{display:none}.gs{font-size:36px}#tafel{padding:12px 14px;font-size:15px}}
 @media (orientation:portrait){#regler{top:auto;right:calc(env(safe-area-inset-right) + 12px);width:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);max-height:52%}#werte{top:calc(env(safe-area-inset-top) + 62px)}#kopf{max-width:52vw}#stand{white-space:normal}#fenster .z{display:grid;grid-template-columns:repeat(4,auto);justify-content:start}#fenster .z span{grid-column:1/-1}}

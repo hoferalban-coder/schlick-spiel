@@ -14,13 +14,13 @@ export const LISTE = {
     ["dreh", "Drehtempo bei Tricks", .6, 1.7, 1, .02, "langsam", "schnell"]
   ],
   Kamera: [
-    ["weit", "Abstand", .4, 1.6, 1, .02, "nah", "weit weg"],
-    ["hoehe", "Blickwinkel", -10, 20, 0, 1, "flacher", "mehr von oben", "°"],
+    ["weit", "Abstand", .5, 2.2, 1, .02, "nah", "weit weg"],
+    ["hoehe", "Blickwinkel", -12, 30, 0, 1, "flacher", "mehr von oben", "°"],
     ["zoom", "Bildausschnitt", .7, 1.4, 1, .02, "eng", "weitwinkel"],
     ["platz", "Fahrer im Bild (Blick von vorne)", -10, 30, 0, 1, "weiter oben", "weiter unten", " %"],
     ["folge", "Mitdrehen", 0, 3, 1, .05, "ruhig", "folgt sofort"],
     ["zurueck", "Abstand bei hohem Tempo", 0, 2.5, 1, .05, "bleibt gleich", "fährt zurück"],
-    ["unscharf", "Unschärfe am Rand", 0, 1.05, 1, .05, "alles scharf", "Miniatur"]
+    ["unscharf", "Unschärfe am Rand", 0, 1.05, .35, .05, "alles scharf", "Miniatur"]
   ]
 };
 const ALLE = Object.values(LISTE).flat();
