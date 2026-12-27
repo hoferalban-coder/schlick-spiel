@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #spiel svg{fill:#fff}#zurueck svg,#ecke svg{width:28px;height:28px;filter:drop-shadow(0 1px 2px #26304a99)}
 #werte{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);display:flex;gap:26px;text-align:center;font-size:25px;line-height:1.05;white-space:nowrap}#werte small{display:block;font-size:14px;opacity:.9}#werte .rot{color:#ff5a4e}#werte .gruen{color:#8df08a}
 #trick{position:absolute;right:calc(env(safe-area-inset-right) + 7vw);top:30%;text-align:right;font-size:24px;line-height:1.1;opacity:0;transition:opacity .4s}#trick.an{opacity:1;transition:none}#trick.gut{color:#ffd23c}#trick small{display:block;font-size:16px;color:#fff}
-#gross{position:absolute;left:8%;right:8%;top:23%;text-align:center;font-size:clamp(26px,5vw,42px);line-height:1.15;opacity:0;transition:opacity .5s}#gross.an{opacity:1;transition:opacity .12s}#gross small{display:block;font-size:.55em;margin-top:6px}#gross .rot{color:#ff5a4e}#gross .gold{color:#ffd23c}#gross .silber{color:#e4e9f2}#gross .bronze{color:#eaa36a}
+#gross{position:absolute;left:8%;right:8%;top:23%;text-align:center;font-size:clamp(26px,5vw,42px);line-height:1.15;opacity:0;transition:opacity .5s}#gross.an{opacity:1;transition:opacity .12s}#gross small{display:block;font-size:.55em;margin-top:6px}#gross .stufen{display:flex;justify-content:center;gap:7px;margin-top:12px}#gross .stufen i{width:22px;height:5px;border-radius:3px;background:#ffffff59}#gross .stufen i.an{background:#fff}#gross .rot{color:#ff5a4e}#gross .gold{color:#ffd23c}#gross .silber{color:#e4e9f2}#gross .bronze{color:#eaa36a}
 #tipp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + max(5vh,40px));width:max-content;max-width:min(66vw,620px);text-align:center;font-size:19px;line-height:1.25;opacity:0;transition:opacity .4s}#tipp.an{opacity:1}
 #lift{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14vh);background:#16203ad9;border-radius:6px;padding:12px 22px;font-size:20px;display:none}#lift.an{display:block}
 #tempo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:17px;opacity:.85}
@@ -100,3 +100,5 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* Titel oben, Knopf unten: der Fahrer bleibt frei */
 #start{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 7vh)}#start h1{font-size:clamp(64px,min(17vw,24vh),150px)}#los{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12vh)}
 @media (orientation:portrait){#start h1{font-size:25vw}#start{padding-top:calc(env(safe-area-inset-top) + 11vh)}}
+
+#start small { pointer-events: none; }

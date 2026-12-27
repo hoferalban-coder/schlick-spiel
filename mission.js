@@ -1,7 +1,7 @@
 // Aufgaben, die nicht auf der Piste laufen: Hubschrauberflug, Gleitschirm, Lawinendienst. Wird an die Spielklasse gehängt
 import {klemm, misch, glatt, PI, norm, plus, lang, lage, achsen, kreuz} from "./gl.js";
 import {HELIPORT, LAWINE} from "./aufgaben.js";
-import {LEER} from "./fahrer.js";
+import {LEER, KG} from "./fahrer.js";
 import {heli, rotor, gleitschirm, zielRot, zielGut, kreuzT, ladung} from "./modelle.js";
 import {zeichneFahrer} from "./figur.js";
 const $ = q => document.querySelector(q);
@@ -44,11 +44,11 @@ export const Mission = {
   wellen(L, dt) { for (const q of [...L]) { q.t += dt; if (q.t > 7) { L.splice(L.indexOf(q), 1); continue; } const n = this.w.normale(q.p[0], q.p[2], 12), l = Math.hypot(n[0], n[2]) || 1, d = [n[0] / l, n[2] / l], v = Math.min(22, 6 + q.t * 7) * Math.min(1, l * 2.4); q.p[0] += d[0] * v * dt; q.p[2] += d[1] * v * dt; const breit = 6 + q.t * 5; q.rest = (q.rest ?? 0) + dt * 60; while (q.rest > 1) { q.rest--; const s = (Math.random() - .5) * 2 * breit, r = -Math.abs(s) * .5 - Math.random() * 8, x = q.p[0] + d[1] * s + d[0] * r, z = q.p[2] - d[0] * s + d[1] * r; this.b.puste([x, this.w.h(x, z) + .8, z], [d[0] * v * .8, 2 + Math.random() * 3, d[1] * v * .8], 1.2 + Math.random() * 1.6, 1.3, .85, 1.4, 1, .55 + Math.random() * .45); } } },
   missionBild(dt) {
     const m = this.mission; if (!m?.p) return; const hoch = innerHeight > innerWidth;
-    if (m.art === "schirm") { const M = this.fluglage(m.p, m.w, m.r, 0, 1.42); this.st.dazu(gleitschirm(), M); zeichneFahrer(this.st, this.teile, M, {tief: .5, neig: 0, arm: 0, armweit: 0, sitz: 1, hoch: true, spitze: .1}, this.K, false); } else this.heliBild(m.p, m.w, m.r, m.n);
+    if (m.art === "schirm") { const M = this.fluglage(m.p, m.w, m.r, 0, KG); this.st.dazu(gleitschirm(), M); zeichneFahrer(this.st, this.teile, M, {tief: .5, neig: 0, arm: 0, armweit: 0, sitz: 1, hoch: true, spitze: .1}, this.K, false); } else this.heliBild(m.p, m.w, m.r, m.n);
     const k = this.kam, z = m.art === "schirm" ? 1.7 : 1.4, d = Math.atan2(Math.sin(m.w - k.yaw), Math.cos(m.w - k.yaw)); if (!m.da) { m.da = true; k.yaw = m.w; } else k.yaw += d * (1 - Math.exp(-dt * z)); const s = [Math.sin(k.yaw), Math.cos(k.yaw)], [r, h, vor, ab] = {schirm: [19, 7, 26, -7], heli: [25, 8, 22, -2], lawine: [30, 21, 46, -16]}[m.art], f = hoch ? 1.25 : 1, a = [m.p[0] - s[0] * r * f, m.p[1] + h * f, m.p[2] - s[1] * r * f]; a[1] = Math.max(a[1], this.w.h(a[0], a[2]) + 4); this.b.rasch = 0; this.sicht = "hinten"; k.p = m.p.slice(); k.a = null; this.stellKamera(a, [m.p[0] + s[0] * vor, m.p[1] + ab + (m.art === "schirm" ? 2 : 0), m.p[2] + s[1] * vor], hoch ? 1.2 : .95, {mitte: [m.p[0] + s[0] * 30, this.w.h(m.p[0], m.p[2]), m.p[2] + s[1] * 30], schaerfe: .5, schattenR: 150});
   },
-  // Zeitlupe über hohen Klippen: mehr Zeit für den Trick
-  lupe(dt) { const f = this.f, an = !f.boden && !f.sturz && !f.schiene && f.luft > .15 && f.p[1] - this.w.h(f.p[0], f.p[2]) > 8; this.zeitlupe = (this.zeitlupe ?? 1) + ((an ? .5 : 1) - (this.zeitlupe ?? 1)) * (1 - Math.exp(-dt * (an ? 7 : 5))); return this.zeitlupe; },
+  // Leichte Zeitlupe nur bei den Klippenaufgaben, überall sonst läuft die echte Flugzeit
+  lupe(dt) { const f = this.f, an = this.lauf?.a.art === "klippe" && !f.boden && !f.sturz && !f.schiene && f.luft > .15 && f.p[1] - this.w.h(f.p[0], f.p[2]) > 9; this.zeitlupe = (this.zeitlupe ?? 1) + ((an ? .62 : 1) - (this.zeitlupe ?? 1)) * (1 - Math.exp(-dt * (an ? 7 : 5))); return this.zeitlupe; },
   // Lawine im Nacken: läuft die Linie der Aufgabe entlang, holt nie ganz auf, solange man in Bewegung bleibt
   jagdSchritt(dt) {
     const j = this.jagd, L = this.lauf; if (!L) { this.jagd = null; return; } const P = L.a.p, p = this.f.p; let b = 1e9, i0 = 0; P.forEach(([x, z], i) => { const d = Math.hypot(x - p[0], z - p[2]); if (d < b) { b = d; i0 = i; } }); const ich = i0 * 4; j.t += dt; if (j.t < 0) return; if (!j.los) { j.los = true; this.gross(`<span class="rot">Lawine!</span><small>Bleib vorne</small>`, 1.8); this.ton.stoss(110, 1, 2.5); }
