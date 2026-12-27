@@ -1,0 +1,21 @@
+# Nur Spieldateien kommen online, alles andere bleibt am PC
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/stil.css
+!/symbol.svg
+!/manifest.webmanifest
+!/sw.js
+!/icon-*.png
+!/aufgaben.js
+!/bild.js
+!/fahrer.js
+!/gl.js
+!/modelle.js
+!/regler.js
+!/spiel.js
+!/ton.js
+!/welt.js
+!/daten/
