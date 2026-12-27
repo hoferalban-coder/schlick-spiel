@@ -1,4 +1,5 @@
 // Eckige Modelle ohne Texturen: Bäume, Skifahrer, Lifte, Häuser, Tore
+import {rund} from "./figur.js";
 import {Bau, teil, zufall, PI, lage, plus, norm, kreuz, lang, klemm, misch} from "./gl.js";
 const hell = (h, k) => { const f = x => klemm(Math.round((h >> x & 255) * k), 0, 255) << x; return f(16) | f(8) | f(0); };
 
@@ -37,21 +38,6 @@ const ring = (b, t, y, k = .28, x = 0, z = 0) => { const X = b / 2, Z = t / 2, c
 function loft(b, R, f = [], g = f) { for (let i = 0; i < R.length - 1; i++) { const A = R[i], B = R[i + 1], n = A.length; for (let k = 0; k < n; k++) { const j = (k + 1) % n, c = (k % 2 ? g : f)[i]; if (c !== undefined) b.farbe(c); b.viereck(A[k], A[j], B[j], B[k]); } } const d = (P, o) => { for (let k = 1; k < P.length - 1; k++) o ? b.dreieck(P[0], P[k], P[k + 1]) : b.dreieck(P[0], P[k + 1], P[k]); }; if (f.at(-1) !== undefined) b.farbe(f.at(-1)); d(R.at(-1), true); d(R[0], false); return b; }
 // Einzelteile des Skifahrers (Einheit Meter)
 const einfach = f => { const b = new Bau(); f(b); return teil(b); };
-export const fahrerTeile = () => ({
-  ski: einfach(b => { b.kasten(0, 0, -.02, .1, .022, 1.5); b.viereck([-.05, .0, .73], [-.05, .022, .73], [-.03, .1, .92], [-.03, .085, .92]).viereck([.05, .022, .73], [.05, 0, .73], [.03, .085, .92], [.03, .1, .92]).viereck([-.05, .022, .73], [.05, .022, .73], [.03, .1, .92], [-.03, .1, .92]).viereck([.05, 0, .73], [-.05, 0, .73], [-.03, .085, .92], [.03, .085, .92]); }),
-  brett: einfach(b => { b.kasten(0, 0, 0, .27, .022, 1.24); for (const e of [-1, 1]) b.kasten(0, .02, e * .69, .22, .022, .2, .8, .9); }),
-  schuh: einfach(b => { b.kasten(0, 0, .03, .115, .1, .31, .95); b.kasten(0, .09, -.03, .12, .2, .16, .92); }),
-  glied: einfach(b => b.rohr([0, -.04, 0], [0, 1.03, 0], .5, .42, 7)),
-  rumpf: einfach(b => loft(b, [ring(.27, .19, -.04), ring(.29, .2, .14), ring(.37, .235, .36), ring(.4, .23, .47), ring(.2, .15, .55)])),
-  becken: einfach(b => loft(b, [ring(.24, .18, -.13), ring(.31, .22, -.04), ring(.28, .2, .08)])),
-  kopf: einfach(b => loft(b, [ring(.19, .2, .045), ring(.245, .265, .06), ring(.25, .27, .13), ring(.2, .22, .215), ring(.09, .1, .245)])),
-  gesicht: einfach(b => loft(b, [ring(.11, .12, -.07, .3, 0, .01), ring(.17, .19, -.02, .3, 0, .01), ring(.18, .2, .07, .3, 0, .01)])),
-  brille: einfach(b => b.kasten(0, .02, .1, .19, .085, .05, 1, .8)),
-  hand: einfach(b => loft(b, [ring(.07, .08, -.06), ring(.1, .11, 0), ring(.08, .09, .06)])),
-  stock: einfach(b => { b.rohr([0, .08, 0], [0, -1.0, 0], .011, .008, 4); b.rohr([0, -.93, 0], [0, -.95, 0], .05, .05, 6); }),
-  sack: einfach(b => loft(b, [ring(.22, .12, .06, .28, 0, -.17), ring(.26, .16, .16, .28, 0, -.18), ring(.24, .14, .4, .28, 0, -.17), ring(.16, .08, .47, .28, 0, -.15)]))
-});
-
 // Lifte der Schlick nach Fotos ------------------------------------------------------------------------------
 const STAHL = 0xa7afb6, DUNKEL = 0x24282e, BLAU = 0x182a5c, GELB = 0xf2c81e, einmal = f => { let t; return () => t ??= einfach(f); };
 // Schriftzug nur angedeutet: gelbe Balken
@@ -129,30 +115,15 @@ export function schiene(b, w, s) {
   if (s.art === "box" || s.art === "dunkel") { const B = s.art === "box" ? .42 : .38, h = s.art === "box" ? -.2 : -.95, n = 5; for (let i = 0; i < n; i++) { const t = i / n, u = (i + 1) / n; b.farbe(s.art === "box" ? 0xf0f1ec : 0x3b8f4a).viereck(P(t, B, 0), P(u, B, 0), P(u, -B, 0), P(t, -B, 0)).viereck(P(t, -B, 0), P(u, -B, 0), P(u, B, 0), P(t, B, 0)); for (const e of [-1, 1]) { b.farbe(s.art === "box" ? 0xb9bfae : i % 2 ? 0x1c2023 : 0x22272b); const k = [P(t, e * B, h), P(u, e * B, h), P(u, e * B, -.02), P(t, e * B, -.02)]; b.viereck(...k).viereck(k[3], k[2], k[1], k[0]); } } b.farbe(0x5e656c); for (const e of [-1, 1]) b.rohr(P(0, e * B, .0), P(1, e * B, .0), .035, .035, 5); if (s.art === "box") for (const t of [.15, .5, .85]) for (const e of [-1, 1]) { const c = P(t, e * B * .8, h); b.farbe(0x5e656c).rohr([c[0], w.h(c[0], c[2]) - .3, c[2]], c, .05, .05, 4); } return; }
   const G = s.art === "holz" ? 0x8a5c38 : 0x8f979e, r = s.art === "holz" ? .17 : .07; b.farbe(G); if (s.art === "holz") b.rohr(P(-.02, 0, -r), P(1.02, 0, -r), r, r, 8); else { for (const e of [-.13, .13]) b.rohr(P(0, e, -r), P(1, e, -r), r, r, 7); } for (const t of [.06, .36, .66, .94]) { const c = P(t, 0, -r); b.farbe(s.art === "holz" ? 0x6e4a30 : 0x3a4046); for (const e of [-.22, .22]) { const X = c[0] + q[0] * e, Z = c[2] + q[1] * e; b.rohr([X, w.h(X, Z) - .3, Z], c, .05, .05, 5); } }
 }
-
-// Haltung → Teile. L = Lage am Fuß (Achsen), H = Haltung
-const Y = [0, 1, 0];
-export function zeichneFahrer(st, T, m0, H, K, stoecke = true) {
-  const s = m0, W = p => [s[0] * p[0] + s[4] * p[1] + s[8] * p[2] + s[12], s[1] * p[0] + s[5] * p[1] + s[9] * p[2] + s[13], s[2] * p[0] + s[6] * p[1] + s[10] * p[2] + s[14]], ax = lang([s[0], s[1], s[2]]);
-  const vor = norm([s[8], s[9], s[10]]), li = norm([s[0], s[1], s[2]]);
-  const strecke = (a, b, d0, c, hilf = vor) => { const A = W(a), B = W(b), y = plus(B, A, -1), l = lang(y) || .001, yn = y.map(q => q / l), x = norm(kreuz(yn, hilf)), z = kreuz(x, yn), k = d0 * ax; st.dazu(T.glied, new Float32Array([x[0] * k, x[1] * k, x[2] * k, 0, y[0], y[1], y[2], 0, z[0] * k, z[1] * k, z[2] * k, 0, A[0], A[1], A[2], 1]), c); };
-  const setz = (t, p, x, y, z, c, g = 1) => { const O = W(p), X = q => { const v = [s[0] * q[0] + s[4] * q[1] + s[8] * q[2], s[1] * q[0] + s[5] * q[1] + s[9] * q[2], s[2] * q[0] + s[6] * q[1] + s[10] * q[2]]; return v; }; const a = X(x), b = X(y), d = X(z); st.dazu(t, new Float32Array([a[0] * g, a[1] * g, a[2] * g, 0, b[0] * g, b[1] * g, b[2] * g, 0, d[0] * g, d[1] * g, d[2] * g, 0, O[0], O[1], O[2], 1]), c); };
-  // H: tief 0..1, neig (Kurvenlage, + links), quer (Drift, Ski gegen Körper), spreiz, hocke, flug, arm (Stockeinsatz -1..1), schritt
-  const tief = H.tief, hy = .98 - tief * .46, neig = H.neig, hx = Math.sin(neig) * hy * .55, hoehe = Math.cos(neig * .55) * hy, hz = -.05 - tief * .16 + (H.vorlage ?? 0) * .1, huefte = [hx, hoehe, hz];
-  const sq = Math.sin(H.quer ?? 0), cq = Math.cos(H.quer ?? 0), spr = H.spreiz ?? 0, weit = K.brett ? .27 : .13 + .05 * Math.abs(neig) + (H.schere ?? 0) * .1;
-  for (const e of [1, -1]) {
-    const vz = (H.schritt ?? 0) * e * .22 + spr * e * .42 + Math.abs(neig) * .08 * (e * neig > 0 ? 1 : -1), hub = Math.max(0, neig * e) * .16 + (H.heben ?? 0) * .3, fx = e * weit * cq + vz * sq, fz = -e * weit * sq + vz * cq, auf = -neig * .75, wq = (H.quer ?? 0) + (H.schere ?? 0) * -e * .35, zx = Math.sin(wq), zz = Math.cos(wq), kipp = spr * e * -.35 + (H.spitze ?? 0), z = norm([zx * Math.cos(kipp), Math.sin(kipp), zz * Math.cos(kipp)]), y0 = norm([-Math.sin(-auf) * zz, Math.cos(auf), Math.sin(-auf) * zx]), x = norm(kreuz(y0, z)), y = kreuz(z, x), fuss = [fx, hub, fz];
-    if (!K.brett) setz(T.ski, fuss, x, y, z, K.ski); setz(T.schuh, plus(fuss, y, .025), x, y, z, K.schuh);
-    const kn = plus(fuss, y, .27), hf = plus(huefte, [e * .09, -.02, 0]), d = plus(hf, kn, -1), l = lang(d), o = .43, u = .3, vorn = norm(plus([0, .25, 1], [x[0], x[1], x[2]], -neig * .4)); let q = Math.sqrt(Math.max(.0, o * o - Math.min(l * .5, o) ** 2)); const mitte = plus(kn, d, .5), kniep = plus(mitte, vorn, q * .9 + .03); void u;
-    strecke(kn, kniep, .128, K.hose); strecke(hf, kniep, .165, K.hose);
-  }
-  if (K.brett) { const c = Math.cos(-neig * .75), d = Math.sin(-neig * .75); setz(T.brett, [0, .0, 0], [0, d, -c], [0, c, d], [1, 0, 0], K.ski); }
-  const bv = .22 + tief * .72 + (H.vorlage ?? 0) * .4, bs = -neig * .28 + (H.kipp ?? 0), dq = (H.dreh ?? 0), oy = norm([Math.sin(bs), Math.cos(bs) * Math.cos(bv), Math.sin(bv)]), oz0 = norm([Math.sin(dq), -Math.sin(bv) * .9, Math.cos(dq) * Math.cos(bv)]), ox = norm(kreuz(oy, oz0)), oz = kreuz(ox, oy), O = (a, b, c) => [huefte[0] + ox[0] * a + oy[0] * b + oz[0] * c, huefte[1] + ox[1] * a + oy[1] * b + oz[1] * c, huefte[2] + ox[2] * a + oy[2] * b + oz[2] * c];
-  setz(T.becken, huefte, ox, oy, oz, K.hose); setz(T.rumpf, O(0, .05, 0), ox, oy, oz, K.jacke); if (K.sack) setz(T.sack, O(0, .05, 0), ox, oy, oz, K.sack);
-  const kz = norm(plus(oz, [0, .55 * tief + .15, .3])), ky = norm(plus(oy, [0, .8, 0])), kx = norm(kreuz(ky, kz)), kz2 = kreuz(kx, ky), kopf = O(0, .66, .03); setz(T.kopf, kopf, kx, ky, kz2, K.helm); setz(T.gesicht, kopf, kx, ky, kz2, 0xff8fb4e2); setz(T.brille, kopf, kx, ky, kz2, K.brille);
-  for (const e of [1, -1]) {
-    const sch = O(e * .2, .49, 0), am = (H.arm ?? 0) * e, off = H.armweit ?? 0; let hand = H.greif && H.greif === e ? [e * .2, .22, .05 + spr * e * .3] : O(e * (.36 + off * .38), .2 + Math.max(0, am) * .16 + off * .3 - tief * .06, .34 + am * .16 - off * .3); const d = plus(hand, sch, -1), l = lang(d); if (l > .6) hand = plus(sch, d, .6 / l); const el = plus(plus(sch, plus(hand, sch, -1), .5), norm([e * .8, -.6, -.35]), Math.sqrt(Math.max(.002, .096 - Math.min(l, .6) ** 2 / 4)));
-    strecke(sch, el, .118, K.jacke); strecke(el, hand, .1, K.jacke2 ?? K.jacke); setz(T.hand, hand, [1, 0, 0], [0, 1, 0], [0, 0, 1], K.hand ?? 0xff2a2624);
-    if (stoecke && !K.brett) { const ein = Math.max(0, am), r = norm([e * (.16 + off * .5), -1, -.75 + ein * 1.05 - tief * .7]), y = r.map(q => -q), x = norm(kreuz(y, [0, 0, 1])), z = kreuz(x, y); setz(T.stock, hand, x, y, z, K.stock ?? 0xff30343a); }
-  }
-}
+// Hubschrauber (Nase nach +z), Gleitschirm, Kuhglocke, Fadenkreuz, Zielkreis
+const liegend = (b, f) => { const q = new Bau(); f(q); for (const [p, n, c] of q.v) b.v.push([[p[0], -p[2], p[1]], [n[0], -n[2], n[1]], c]); return b; };
+export const heli = einmal(b => {
+  liegend(b, q => { rund(q.farbe(0xd3281e), [[-5.6, .2, .28, 0, -1.75], [-3, .42, .5, 0, -1.7], [-1.7, .9, 1, 0, -1.6], [-1.1, 1.6, 1.75, 0, -1.35], [-.2, 1.86, 2, 0, -1.25], [1, 1.86, 2, 0, -1.2]], 14); rund(q.farbe(0x1b3350), [[1, 1.84, 1.98, 0, -1.2], [1.7, 1.7, 1.78, 0, -1.12], [2.3, 1.3, 1.3, 0, -.98], [2.7, .7, .66, 0, -.82], [2.82, .2, .2, 0, -.76]], 14); });
+  b.farbe(0xf3f1ea); for (const e of [-1, 1]) { b.kasten(e * .935, 1.0, .1, .02, .16, 1.7); b.farbe(0x1b3350).kasten(e * .92, 1.35, -.1, .03, .5, .8).kasten(e * .92, 1.35, .75, .03, .5, .6); b.farbe(0x3a3f47).rohr([e * 1.05, -.0, -1.7], [e * 1.05, -.0, 1.9], .06, .06, 6).rohr([e * 1.05, 0, 1.9], [e * 1.05, .22, 2.3], .06, .04, 6); for (const z of [-.8, .9]) b.rohr([e * 1.05, 0, z], [e * .55, .55, z], .045, .045, 5); b.farbe(0xf3f1ea); }
+  b.farbe(0xd3281e).kasten(0, 1.5, -5.5, .1, 1.3, .7, 1, .6).kasten(0, 1.8, -4.4, 1.7, .06, .5).farbe(0x8f979e).kasten(0, 2.2, -.35, .8, .4, 1.7, .7).rohr([0, 2.5, -.2], [0, 2.95, -.2], .1, .08, 6); b.farbe(0xffd23c).kasten(0, 2.62, -5.45, .1, .22, .5);
+});
+export const rotor = einmal(b => { b.farbe(0x24282e).kasten(0, -.04, 0, .5, .12, .5); for (let i = 0; i < 4; i++) { const w = i * PI / 2, c = Math.cos(w), s = Math.sin(w), P = (l, q) => [c * l - s * q, .04, s * l + c * q]; b.farbe(0x2b3038).viereck(P(.2, -.12), P(.2, .12), P(4.7, .12), P(4.7, -.12)).viereck(P(4.7, -.12), P(4.7, .12), P(.2, .12), P(.2, -.12)).farbe(0xffd23c).viereck(P(4.7, -.13), P(4.7, .13), P(5.1, .13), P(5.1, -.13)).viereck(P(5.1, -.13), P(5.1, .13), P(4.7, .13), P(4.7, -.13)); } });
+export const gleitschirm = einmal(b => { const n = 16, F = [0xff7a1e, 0xffd23c, 0xf6f3ea, 0x1f8fb8], X = (i, z, d) => { const w = (i / n - .5) * 2.05, r = 5.2, k = 1 - Math.pow(Math.abs(i / n - .5) * 2, 3) * .45; return [Math.sin(w) * r, 2.35 + Math.cos(w) * r + d * k, z * k]; }; for (let i = 0; i < n; i++) { b.farbe(F[Math.min(i, n - 1 - i) >> 1 & 3]); const v = X(i, 1.25, 0), V = X(i + 1, 1.25, 0), o = X(i, .5, .42), O = X(i + 1, .5, .42), h = X(i, -1.35, 0), H = X(i + 1, -1.35, 0); b.viereck(v, V, O, o).viereck(o, O, H, h).viereck(h, H, V, v); } b.farbe(0x3a3f47); for (let i = 0; i <= n; i += 2) for (const z of [.9, -.8]) { const e = i < n / 2 ? -1 : 1; b.rohr([e * .24, 1.95, 0], X(i, z, 0), .008, .008, 3, false); } });
+export const glocke = einmal(b => { rund(b.farbe(0xf0b428), [[0, .62, .5], [.06, .66, .53], [.12, .56, .46], [.42, .44, .36], [.58, .34, .28], [.64, .2, .16]], 14); b.farbe(0x6b3a1c).kasten(0, .62, 0, .34, .2, .1); b.farbe(0xd03a2a).kasten(0, .8, 0, .5, .1, .12); b.farbe(0x4a3520).rohr([0, .1, 0], [0, -.1, 0], .05, .07, 6); for (const q of b.v) q[1] = norm([q[1][0] * .45, 1, q[1][2] * .45]); });
+const flach = (r, R, f, n = 32) => b => { b.farbe(f); for (let i = 0; i < n; i++) { const P = (k, q) => [Math.cos(k / n * 2 * PI) * q, 0, Math.sin(k / n * 2 * PI) * q]; b.viereck(P(i, r), P(i + 1, r), P(i + 1, R), P(i, R)).viereck(P(i, R), P(i + 1, R), P(i + 1, r), P(i, r)); } for (const q of b.v) q[1] = [0, 1, 0]; };
+export const zielRot = einmal(b => { flach(17, 20, 0xe0352a)(b); flach(8, 10, 0xe0352a)(b); }), zielGut = einmal(flach(16, 20, 0x3fc46a)), kreuzT = einmal(b => { flach(4, 5.2, 0xffd23c)(b); b.farbe(0xffd23c); for (const [x, z] of [[1, 0], [0, 1]]) for (const e of [-1, 1]) b.kasten(x * e * 7, -.1, z * e * 7, x ? 4 : .9, .2, z ? 4 : .9); }), ladung = einmal(b => b.farbe(0xd03a2a).rohr([0, -.5, 0], [0, .5, 0], .28, .28, 8));

@@ -10,10 +10,14 @@
 !/sw.js
 !/icon-*.png
 !/aufgaben.js
+!/ausruestung.js
 !/bild.js
 !/fahrer.js
+!/figur.js
 !/fortschritt.js
 !/gl.js
+!/menue.js
+!/mission.js
 !/modelle.js
 !/regler.js
 !/spiel.js

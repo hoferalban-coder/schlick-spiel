@@ -20,7 +20,7 @@ export const LISTE = {
     ["platz", "Fahrer im Bild (Blick von vorne)", -10, 30, 0, 1, "weiter oben", "weiter unten", " %"],
     ["folge", "Mitdrehen", 0, 3, 1, .05, "ruhig", "folgt sofort"],
     ["zurueck", "Abstand bei hohem Tempo", 0, 2.5, 1, .05, "bleibt gleich", "fährt zurück"],
-    ["unscharf", "Unschärfe am Rand", 0, 1.05, .35, .05, "alles scharf", "Miniatur"]
+    ["unscharf", "Unschärfe am Rand", 0, 1.05, 0, .05, "alles scharf", "Miniatur"]
   ]
 };
 const ALLE = Object.values(LISTE).flat();
