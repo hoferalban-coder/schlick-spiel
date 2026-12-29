@@ -19,7 +19,7 @@
 <div id="start"><h1>Schlick</h1><p id="ladetext">Gelände wird geladen</p><div id="balken"><i></i></div><button id="los" hidden>Losfahren</button><button id="neu" hidden>Neue Fassung laden</button><small>Laserscan: Land Tirol (CC BY 4.0) · BEV, basemap.at (CC BY 4.0), Terrain Tiles · Pisten, Lifte, Häuser: © OpenStreetMap-Mitwirkende (ODbL)</small></div>
 <script>
 // Eine Fassung wird ganz oder gar nicht geladen, siehe sw.js. NEU.da: eine neuere Fassung liegt vollständig bereit
-const FASSUNG = "8.1", NEU = globalThis.NEU = {da: null, laden() { if (!NEU.da) return; navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), {once: true}); NEU.da.postMessage("los"); }};
+const FASSUNG = "8.2", NEU = globalThis.NEU = {da: null, laden() { if (!NEU.da) return; navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), {once: true}); NEU.da.postMessage("los"); }};
 (async () => {
   const los = () => { const s = document.createElement("script"); s.type = "module"; s.src = "spiel.js"; document.body.append(s); }, SW = navigator.serviceWorker, da = w => { NEU.da = w; const k = document.getElementById("neu"); k.hidden = false; k.onclick = NEU.laden; globalThis.S?.gezeigt?.delete("neu"); globalThis.S?.tippe?.("neu", "Neue Fassung ist da. Laden: Menü, Mehr, ganz unten.", 6); };
   if (!SW || !(location.hostname.endsWith(".github.io") || globalThis.SWTEST)) return los();
