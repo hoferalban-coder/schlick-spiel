@@ -2,18 +2,20 @@
 // Querende Pisten und Ziehwege liegen quer fast waagrecht, bergseitig eingeschnitten, talseitig aufgeschüttet, mit kantiger Böschung
 import {klemm, misch, glatt} from "./gl.js";
 import {X0, Z0, NX, NZ, G0, NG} from "./welt.js";
+import {stufen, mindestens, gilt} from "./gelaende.js";
 const KA = 64, weich = (a, n) => { for (let r = 0; r < n; r++) { const b = a.slice(); for (let i = 1; i < a.length - 1; i++) a[i] = (b[i - 1] + 2 * b[i] + b[i + 1]) / 4; } return a; };
 // Stellen, an denen die Piste im Winter deutlich steiler abbricht als im Scan: [Piste, von, bis, Stärke]
 const STEIL = [["Hohes Laub", [404, -8], [350, -62], .85]];
 export function winter(w) {
   const F = w.f, K = new Map(), grob = new Map(); w.kanten = [];
-  for (const L of w.linien) {
+  for (const [nr, L] of w.linien.entries()) {
     const p = L.p, n = p.length; if (n < 8) continue; const H = [], C = [], LG = [], A = [], B = [], D = [];
     for (let i = 0; i < n; i++) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], q = [d[1], -d[0]], [x, z] = p[i]; let u = 1, v = 1; while (u < 26 && w.r(x + q[0] * u, z + q[1] * u) > 0) u++; while (v < 26 && w.r(x - q[0] * v, z - q[1] * v) > 0) v++; const e = klemm(Math.min(u, v), 3, 10); D.push(d); A.push(u); B.push(v); H.push((w.h(x, z) * 2 + w.h(x + q[0] * 3, z + q[1] * 3) + w.h(x - q[0] * 3, z - q[1] * 3)) / 4); C.push((w.h(x + q[0] * e, z + q[1] * e) - w.h(x - q[0] * e, z - q[1] * e)) / (2 * e)); }
     weich(H, 4); weich(C, 12); weich(A, 6); weich(B, 6);
-    // Geländekanten schärfer: Kuppen und Mulden im Längsprofil betonen
-    const M = weich(H.slice(), 70); for (let i = 0; i < n; i++) H[i] += klemm((H[i] - M[i]) * .7, -1.6, 1.6) * glatt(0, 8, i) * glatt(0, 8, n - 1 - i);
+    // Präparierte Piste: Kuppen und Mulden im Längsprofil etwas ausgleichen
+    const M = weich(H.slice(), 70); for (let i = 0; i < n; i++) H[i] -= klemm((H[i] - M[i]) * .35, -1.2, 1.2) * glatt(0, 8, i) * glatt(0, 8, n - 1 - i);
     for (const [name, von, bis, st] of STEIL) if (L.n === name && L.l > 200) { const nah = q => p.reduce((b, c, i) => { const d = Math.hypot(c[0] - q[0], c[1] - q[1]); return d < b[0] ? [d, i] : b; }, [1e9, 0])[1], a = nah(von), b = nah(bis); L.steil = [a, b]; const ha = H[a], hb = H[b]; for (let i = a; i <= b; i++) { const t = (i - a) / (b - a); H[i] = misch(H[i], misch(ha, hb, glatt(.12, .74, t)), st); } }
+    if (gilt(L) && L.l >= 300) { const s = [0]; for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); const o = stufen(w, L, H, nr), m = mindestens(o, s, Math.min(.066, (o[0] - o.at(-1)) / s.at(-1) * .8)); for (let i = 0; i < n; i++) H[i] = m[i]; }
     for (let i = 0; i < n; i++) LG.push((H[Math.max(0, i - 1)] - H[Math.min(n - 1, i + 1)]) / (Math.hypot(p[Math.min(n - 1, i + 1)][0] - p[Math.max(0, i - 1)][0], p[Math.min(n - 1, i + 1)][1] - p[Math.max(0, i - 1)][1]) || 1));
     L.quer = []; for (let i = 0; i < n; i++) {
       const c = C[i], ac = Math.abs(c), q = [D[i][1], -D[i][0]], quert = glatt(.55, 1.5, ac / Math.max(.05, Math.abs(LG[i]))) * glatt(.05, .12, ac), hw = Math.min(26, Math.max(A[i], B[i])), k = Math.sign(c) * Math.max(ac * misch(.4, .06, quert), ac - misch(1.8, 4.6, quert) / hw); L.quer.push(quert * Math.sign(c)); const ende = glatt(-1, 6, i) * glatt(-1, 6, n - 1 - i), [x, z] = p[i], r = Math.max(A[i], B[i]) + 18;
@@ -29,7 +31,7 @@ export function winter(w) {
 }
 // Holzzäune an der Talseite der Ziehwege. Der erste Balken steigt aus dem Schnee auf: hinauffahren und bis zum Ende schleifen
 export function zaeune(w) {
-  const Z = []; w.linien.forEach((L, li) => { if (!L.quer || L.l < 180) return; let i = 6, nr = li; while (i < L.p.length - 14) { const e = Math.sign(L.quer[i]); if (Math.abs(L.quer[i]) < .7) { i += 2; continue; } const P = []; const ziel = 9 + (nr * 7) % 9; for (let k = i; k < Math.min(L.p.length - 3, i + ziel); k++) { if (L.quer[k] * e < .45) break; const a = L.p[k - 1], b = L.p[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = [(b[1] - a[1]) / l * -e, -(b[0] - a[0]) / l * -e]; let t = 2; while (t < 24 && w.r(L.p[k][0] + q[0] * t, L.p[k][1] + q[1] * t) > 1.6) t += .5; if (t >= 24) break; const x = L.p[k][0] + q[0] * t, z = L.p[k][1] + q[1] * t; if (P.length && (Math.hypot(x - P.at(-1)[0], z - P.at(-1)[1]) > 7 || Math.hypot(x - P.at(-1)[0], z - P.at(-1)[1]) < 1.5)) break; if (w.linien.some(M => M !== L && M.p.some(m => Math.hypot(m[0] - x, m[1] - z) < 9))) break; if (w.schanzen.some(s => Math.hypot(s.x - x, s.z - z) < 26)) break; P.push([x, z]); } if (P.length >= 7) { for (let r = 0; r < 3; r++) for (let k = 1; k < P.length - 1; k++) P[k] = [(P[k - 1][0] + 2 * P[k][0] + P[k + 1][0]) / 4, (P[k - 1][1] + 2 * P[k][1] + P[k + 1][1]) / 4]; Z.push(P); i += P.length + 22 + (nr * 5) % 17; nr++; } else i += 4; } });
+  const Z = []; w.linien.forEach((L, li) => { if (!L.quer || L.l < 180) return; let i = 6, nr = li; while (i < L.p.length - 14) { const e = Math.sign(L.quer[i]); if (Math.abs(L.quer[i]) < .7) { i += 2; continue; } const P = []; const ziel = 9 + (nr * 7) % 9; for (let k = i; k < Math.min(L.p.length - 3, i + ziel); k++) { if (L.quer[k] * e < .45) break; const a = L.p[k - 1], b = L.p[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = [(b[1] - a[1]) / l * -e, -(b[0] - a[0]) / l * -e]; let t = 2; while (t < 24 && w.r(L.p[k][0] + q[0] * t, L.p[k][1] + q[1] * t) > 1.6) t += .5; if (t >= 24) break; const x = L.p[k][0] + q[0] * t, z = L.p[k][1] + q[1] * t; if (P.length && (Math.hypot(x - P.at(-1)[0], z - P.at(-1)[1]) > 7 || Math.hypot(x - P.at(-1)[0], z - P.at(-1)[1]) < 1.5)) break; if (w.linien.some(M => M !== L && M.p.some(m => Math.hypot(m[0] - x, m[1] - z) < 9))) break; if (w.schanzen.some(s => Math.hypot(s.x - x, s.z - z) < (s.rand ? 11 : 26))) break; P.push([x, z]); } if (P.length >= 7) { for (let r = 0; r < 3; r++) for (let k = 1; k < P.length - 1; k++) P[k] = [(P[k - 1][0] + 2 * P[k][0] + P[k + 1][0]) / 4, (P[k - 1][1] + 2 * P[k][1] + P[k + 1][1]) / 4]; Z.push(P); i += P.length + 22 + (nr * 5) % 17; nr++; } else i += 4; } });
   return Z;
 }
 // Die „Badewanne“ unter dem Zirmachlift: Die Murenrinne steht so im Laserscan, hier wird sie zur Rinne mit runden Wänden ausgeformt

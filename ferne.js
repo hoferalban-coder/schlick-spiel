@@ -1,13 +1,14 @@
 // Die Umgebung in echt: Stubaital mit Dörfern, Serles, Elfer, Habicht bis zur Nordkette. Zwei Ringe um das Spielgelände, gemalt aus Höhe, Luftbild und Waldhöhe
 import {textur, klemm, PI, zufall} from "./gl.js";
 import {dorfhaus, kirche} from "./modelle.js";
+import {hoeher, UE} from "./gelaende.js";
 export const NW = 1024, WX = -5632, WZ = -6656, WS = 16, FX = -30208, FZ = -31232, FS = 64;
 // Kirchen: Fulpmes, Telfes, Mieders, Neustift [Ost, Süd, Drehung, Höhe]
 export const KIRCHEN = [[4113, -977, .2, 1.05], [5189, -2461, .1, 1], [7149, -2313, .3, .95], [1293, 3182, .5, 1.15]];
 // Bild und Zahlen laden
 export async function ladeUmwelt(w, bild) {
   const [roh, d] = await Promise.all([fetch("daten/umwelt.bin").then(async r => { if (!r.ok) throw new Error("Umgebung " + r.status); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }), bild("daten/umwelt.webp")]), l = new DataView(roh).getUint32(0, true), k = JSON.parse(new TextDecoder().decode(new Uint8Array(roh, 4, l))), m = NW * NW; let o = 4 + l;
-  const les = t => { const hi = new Uint8Array(roh, o, m), lo = new Uint8Array(roh, o + m, m), q = new Int32Array(m), g = new Float32Array(m); o += 2 * m; for (let z = 0; z < NW; z++) for (let x = 0; x < NW; x++) { const i = z * NW + x; let v = hi[i] << 8 | lo[i]; if (i && v > 32767) v -= 65536; q[i] = v + (x ? q[i - 1] : z ? q[i - NW] : 0); g[i] = q[i] / t; } return g; };
+  const les = t => { const hi = new Uint8Array(roh, o, m), lo = new Uint8Array(roh, o + m, m), q = new Int32Array(m), g = new Float32Array(m); o += 2 * m; for (let z = 0; z < NW; z++) for (let x = 0; x < NW; x++) { const i = z * NW + x; let v = hi[i] << 8 | lo[i]; if (i && v > 32767) v -= 65536; q[i] = v + (x ? q[i - 1] : z ? q[i - NW] : 0); g[i] = hoeher(q[i] / t); } return g; };
   w.nah = les(k.nah[3]); w.weit = les(k.fern[3]); const U = new DataView(roh, o), n = k.haus, H = w.dorf = []; for (let i = 0; i < n; i++) { const p = i * 4, q = n * 4 + i * 4; H.push([U.getUint16(p, true) / 4 + WX, U.getUint16(p + 2, true) / 4 + WZ, U.getUint8(q) / 4, U.getUint8(q + 1) / 4, U.getUint8(q + 2) / 8, U.getUint8(q + 3) * PI / 180]); }
   const W = w.uWald = new Uint8Array(2048 * 2048), F = w.uFels = new Uint8Array(1024 * 1024 * 2); for (let i = 0; i < W.length; i++) W[i] = d[i * 4]; for (let z = 0; z < 1024; z++) for (let x = 0; x < 1024; x++) { const a = (z * 1024 + x) * 2, b = ((2048 + z) * 2048 + x) * 4; F[a] = d[b]; F[a + 1] = d[b + 4096]; }
 }
@@ -27,10 +28,11 @@ export function relief(g, n, zell) {
 export const LAND = `
 uniform sampler2D uWald,uFels;
 vec3 land(vec2 p,float y,inout vec3 n,float px,float maske,float wa,float mild,out float wald){
+  /* Schwellen gelten für das echte Gelände, gezeichnet wird überhöht */ y=1000.+(y-1000.)/${UE};float ny=echtN(n.y);
   vec4 a=texture(uRausch,p/53.),b=texture(uRausch,p.yx/217.+.3),c=texture(uRausch,p/1013.+.6);vec2 u=(p-vec2(${WX}.,${WZ}.))/16384.,e=min(u,1.-u);float w,f,s;
   if(maske>.5&&min(e.x,e.y)>0.){w=texture(uWald,u).r;vec2 q=texture(uFels,u).rg;f=q.r;s=q.g;}
-  else{w=(1.-smoothstep(1700.,1960.,y+(b.r-.5)*300.+(c.r-.5)*260.))*smoothstep(.50,.64,n.y)*smoothstep(0.,.6,(1.-n.y)*9.+(y-800.)/170.+(c.r-.5)*1.8);f=b.r*.5+c.r*.5;s=0.;}
-  w=smoothstep(.22,.72,w+(a.r-.5)*.30)*wa;wald=w;float nah=1.-smoothstep(5.,19.,px),st=n.y-mild+(b.r-.5)*.16+(a.r-.5)*.12*nah,fe=(1.-smoothstep(.655,.735,st))*(1.-w);
+  else{w=(1.-smoothstep(1700.,1960.,y+(b.r-.5)*300.+(c.r-.5)*260.))*smoothstep(.50,.64,ny)*smoothstep(0.,.6,(1.-ny)*9.+(y-800.)/170.+(c.r-.5)*1.8);f=b.r*.5+c.r*.5;s=0.;}
+  w=smoothstep(.22,.72,w+(a.r-.5)*.30)*wa;wald=w;float nah=1.-smoothstep(5.,19.,px),st=ny-mild+(b.r-.5)*.16+(a.r-.5)*.12*nah,fe=(1.-smoothstep(.655,.735,st))*(1.-w);
   float ba=y/15.+b.r*2.4+a.r*1.5+c.r*4.,si=mix(.36,smoothstep(.42,.80,abs(fract(ba)-.5)*2.+(st-.60)*1.7),nah);fe*=1.-si*.82;
   vec3 schnee=vec3(.935,.95,.975)*mix(.965,1.,c.r),fc=mix(vec3(.25,.235,.25),vec3(.53,.49,.465),clamp(f*.95+(b.r-.5)*.5-.02,0.,1.));
   vec4 k=texture(uRausch,p/27.+.4);float kr=k.r*.62+a.r*.38;vec3 wc=mix(vec3(.070,.125,.115),vec3(.185,.265,.225),smoothstep(.30,.74,kr));wc=mix(wc,vec3(.66,.73,.80),(smoothstep(.52,.80,kr)*.42+.05)*smoothstep(950.,1750.,y+(b.r-.5)*300.));

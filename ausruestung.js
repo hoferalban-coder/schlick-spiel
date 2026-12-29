@@ -1,12 +1,14 @@
 // Ski mit eigenen Fahreigenschaften, Kleidung, Aufträge und Kuhglocken. ab = so viele Sterne nötig, auftrag = Lohn für diesen Auftrag
+// w: Faktoren zum Grundfahrgefühl. takt über 1 = kurzer Schwungtakt, wendig = wie schnell die Kante greift, verzeih = Landetoleranz, wechsel = fährt nach einer Rückwärtslandung rückwärts weiter
 export const SKI = [
-  {id: "tal", n: "Talboden", t: "Gutmütiger Allrounder für den Anfang.", ab: 0, f: [0x17202f, 0xf2c230], w: {}},
-  {id: "kurz", n: "Kurzschwung", t: "Kurz, dreht sofort. Für alles mit Toren.", ab: 6, f: [0xf3f1ea, 0xd8303a], w: {lenk: 1.2, eng: 1.35, halt: 1.25, tempo: .97}},
-  {id: "gaudi", n: "Gaudi Twin", t: "Vorne und hinten aufgebogen. Springt höher, dreht schneller.", auftrag: "back", f: [0x8a3fc4, 0x54e0c0], w: {dreh: 1.18, sprung: 1.22, flug: 1.06, halt: .94}},
-  {id: "fall", n: "Falllinie", t: "Lang und schnell, aber träge in engen Kurven.", auftrag: "t100", f: [0xd8262f, 0xf7f4ec], w: {tempo: 1.13, halt: 1.12, lenk: .9, eng: .92, dreh: .92}},
-  {id: "pulver", n: "Pulverzirbe", t: "Breite Latte für Tiefschnee und hohe Klippen.", auftrag: "klippe", f: [0x1f6b52, 0xf0dcae], w: {pulver: 2.4, flug: 1.05, sprung: 1.06, lenk: .97}},
-  {id: "carbon", n: "Schwarzer Grat", t: "Kann alles ein bisschen besser.", ab: 45, f: [0x101216, 0x2fb8ff], w: {tempo: 1.07, lenk: 1.1, eng: 1.15, halt: 1.15, dreh: 1.08, sprung: 1.08, pulver: 1.4}},
-  {id: "glocke", n: "Goldene Glocke", t: "Nur für alle, die jede Glocke gefunden haben.", auftrag: "g12", f: [0xe0a820, 0x4a2c12], w: {tempo: 1.1, lenk: 1.1, eng: 1.2, halt: 1.18, sprung: 1.18, dreh: 1.14, flug: 1.04, pulver: 1.9}}
+  {id: "tal", n: "Talboden", t: "Gutmütig. Dreht leicht und verzeiht viel, wird aber früher langsam.", ab: 0, f: [0x17202f, 0xf2c230], form: "leicht", w: {lenk: 1.05, eng: .95, halt: .95, tempo: .94, schub: 1.05, sprung: .95, verzeih: 1.2}},
+  {id: "kurz", n: "Kurzschwung", t: "Slalomski. Schnelle kurze Schwünge, beißt sofort, unruhig bei hohem Tempo.", ab: 6, f: [0xf3f1ea, 0xd8303a], form: "slalom", w: {lenk: 1.22, eng: 1.35, halt: 1.3, tempo: .95, schub: 1.15, takt: 1.35, wendig: 1.3, verzeih: .95, pulver: .7, unruhe: 1}},
+  {id: "riese", n: "Zwischenzeit", t: "Riesentorlauf. Runde schnelle Bögen, holt am meisten Tempo aus dem Schwung.", ab: 20, f: [0xff7a1e, 0x14213d], form: "riese", w: {lenk: .92, eng: 1.1, halt: 1.25, tempo: 1.06, schub: 1.1, takt: .95, pulver: .75}},
+  {id: "gaudi", n: "Gaudi Twin", t: "Vorne und hinten aufgebogen. Verspielt, springt höher, fährt auch rückwärts weiter.", auftrag: "back", f: [0x8a3fc4, 0x54e0c0], form: "twin", w: {lenk: 1.04, halt: .88, tempo: .97, schub: .95, takt: 1.05, wendig: 1.1, dreh: 1.18, sprung: 1.22, flug: 1.06, verzeih: 1.05, wechsel: 1}},
+  {id: "fall", n: "Falllinie", t: "Abfahrtsski. Lang und ruhig, höchstes Tempo, sehr träge.", auftrag: "t100", f: [0xd8262f, 0xf7f4ec], form: "abfahrt", w: {lenk: .78, eng: .85, halt: 1.2, tempo: 1.18, schub: .75, takt: .7, wendig: .75, dreh: .85, pulver: .55, verzeih: .9}},
+  {id: "pulver", n: "Pulverzirbe", t: "Breit. Schwimmt im Tiefschnee, große weiche Bögen, dämpft Landungen.", auftrag: "klippe", f: [0x1f6b52, 0xf0dcae], form: "breit", w: {lenk: .92, halt: .95, tempo: 1.02, schub: .9, takt: .85, wendig: .88, pulver: 2.4, sprung: 1.06, flug: 1.05, verzeih: 1.15}},
+  {id: "carbon", n: "Schwarzer Grat", t: "Kann alles gut, nichts am besten.", ab: 45, f: [0x101216, 0x2fb8ff], form: "alles", w: {tempo: 1.07, lenk: 1.1, eng: 1.15, halt: 1.15, schub: 1.05, wendig: 1.1, dreh: 1.08, sprung: 1.08, pulver: 1.4}},
+  {id: "glocke", n: "Goldene Glocke", t: "Nur für alle, die jede Glocke gefunden haben.", auftrag: "g12", f: [0xe0a820, 0x4a2c12], form: "alles", w: {tempo: 1.1, lenk: 1.1, eng: 1.2, halt: 1.18, schub: 1.08, sprung: 1.18, dreh: 1.14, flug: 1.04, pulver: 1.9}}
 ];
 export const KLEID = [
   {id: "morgen", n: "Morgenrunde", ab: 0, k: {j: 0xe8542a, j2: 0x1c2a4a, h: 0x223355, helm: 0xf6f3ea, helm2: 0xe8542a, s: 0x2f6fb0, s2: 0x24558a, tuch: 0xf2c230}},
@@ -32,7 +34,7 @@ export const AUFTRAG = [
   {id: "stempel", t: "Hol 3 Hüttenstempel", n: 3, stand: s => s.fs.stempel.size, z: a => a === "stempel" ? 1 : 0},
   {id: "t100", t: "Fahr 100 km/h", n: 100, hoechst: true, z: (a, d) => a === "tempo" ? d : 0},
   {id: "klippe", t: "Spring 25 m in die Tiefe", tipp: "Die Klippensprünge stehen auf der Karte", n: 25, hoechst: true, z: heil(d => d.fall)},
-  {id: "rodeo", t: "Lande einen Rodeo oder Flatspin", tipp: "Einen Stock halten und zurückziehen", n: 1, z: heil(d => d.fl < 0 && d.schief ? 1 : 0)},
+  {id: "rodeo", t: "Lande einen Rodeo oder Flatspin", tipp: "In der Luft: einer zur Seite, der andere zurück. Oder einer hoch, einer runter", n: 1, z: heil(d => d.fl < 0 && d.schief ? 1 : 0)},
   {id: "heli", t: "Flieg zum Heliskiing", n: 1, z: a => a === "heli" ? 1 : 0},
   {id: "drei", t: "Drei Tricks in einem Sprung", tipp: "Zum Beispiel Backflip, Spin und Grab", n: 3, hoechst: true, z: heil(d => d.arten)},
   {id: "g6", t: "Finde 6 Kuhglocken", n: 6, stand: s => s.fs.glocken.size, z: a => a === "glocke" ? 1 : 0},
